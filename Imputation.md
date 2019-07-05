@@ -2,7 +2,7 @@ Example to run LR-PCA imputation with BrainGENIE:
 
 ```
 
-source("~/Google Drive/mac_storage/script_lib/braingenie_pca.R")
+source("~/Documents/BrainGENIE/braingenie_pca.R")
 
 # new samples loads
 new_dat = data.frame(fread("blood_transcriptome_data.txt"))
