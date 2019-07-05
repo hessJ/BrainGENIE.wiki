@@ -38,8 +38,11 @@ gtex_blood_pca = fit_pca(varExplained = 0.8, gene_list = colnames(new_dat)) # wi
 # --- Derive PCA scores in new samples following weights derived from GTEx
 new_dat_blood_pca = predict_pca(dat = new_dat, model = gtex_blood_pca)
 
+# --- Load summary stats for genes that were significantly imputed using LR-PCA based on 5-fold CV of GTEx:
+cv_performance = load_cv_performance(path_to_cv_txt = "~/Documents/git_repo/BrainGENIE/trained_models/gtex_v7/pca/braigenie.pca.cv.performance.txt")
+
 # --- Train imputation model using GTEx blood PCA as features
-fitted_model = fit_gtex_weights(counts = rnaseq.counts, pca_model = gtex_blood_pca)
+fitted_model = fit_gtex_weights(counts = rnaseq.counts, pca_model = gtex_blood_pca, cv_performance = cv_performance, index = 1,cor = 0.1, pval =  0.05)
 
 # --- Use fitted weights from GTEx to impute amygdala expression from blood PCs in new samples
 imputed = predict_brain_gxp(predicted_pca_in_new_samples = new_dat_blood_pca, gtex_model = fitted_model, scale = T)
