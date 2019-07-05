@@ -1,4 +1,4 @@
-Example to run LR-PCA imputation with BrainGENIE:
+Example for how to run LR-PCA imputation with BrainGENIE:
 
 ```
 
