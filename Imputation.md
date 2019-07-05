@@ -33,14 +33,14 @@ normalize_read_counts(brain_region_index = 1,
                       gtf_table = gtf_table)
 
 # --- PCA of normalized GTEx blood counts (feature reduction for LR model)
-bloodPCA = fit_pca(varExplained = 0.8, gene_list = colnames(new_dat)) # will automatically fit a PCA to the normalized blood counts
+gtex_blood_pca = fit_pca(varExplained = 0.8, gene_list = colnames(new_dat)) # will automatically fit a PCA to the normalized blood counts
 
 # --- Derive PCA scores in new samples following weights derived from GTEx
-test = predict_pca(dat = new_dat, model = bloodPCA)
+new_dat_blood_pca = predict_pca(dat = new_dat, model = gtex_blood_pca)
 
 # --- Train imputation model using GTEx blood PCA as features
-fitted_model = fit_gtex_weights(counts = rnaseq.counts, pca_model = bloodPCA)
+fitted_model = fit_gtex_weights(counts = rnaseq.counts, pca_model = gtex_blood_pca)
 
 # --- Use fitted weights from GTEx to impute amygdala expression from blood PCs in new samples
-imputed = predict_brain_gxp(predicted_pca_in_new_samples = test, gtex_model = fitted_model, scale = T)
+imputed = predict_brain_gxp(predicted_pca_in_new_samples = new_dat_blood_pca, gtex_model = fitted_model, scale = T)
 ```
