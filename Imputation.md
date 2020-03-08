@@ -1,49 +1,38 @@
 Example for how to run LR-PCA imputation with BrainGENIE:
 
 ```
+setwd(path_of_braingenie_repo)
 
-source("~/Documents/BrainGENIE/braingenie_pca.R")
+source("braingenie_methods.R")
 
 # --- Load blood transcriptome for new sample that you want to impute brain region transcriptome
 new_dat = data.frame(fread("blood_transcriptome_data.txt"))
 
 # --- BrainGENIE functions
-load_counts(path_to_counts = "~/Downloads/GTEx_Analysis_2016-01-15_v7_RNASeQCv1.1.8_gene_reads.gct")
 
+# load paired blood-brain transcriptome data for GTExv8
+load_expr_data(path_to_data = "~/Documents/BrainGENIE/expression/Frontal_Cortex_BA9/")
 
-phenotypes = load_sample_factors(path_to_attributes = "~/Downloads/GTEx_v7_Annotations_SampleAttributesDS.txt",
-                    path_to_phenotypes = "~/Downloads/GTEx_v7_phenotypes_deidentified.xlsx")
+# re-train LR models using genes from new samples 
+retrain_gtex(gene_list = colnames(new_dat), output = "~/Documents/BrainGENIE/", 
+             tissue = "Frontal_Cortex_BA9", ncomps = 40, 
+             prop_for_test_set = 0.2, n_folds = 5)
 
+# load LR prediction performance from cross-validation
+perf = load_cv_performance(file_path = "~/Documents/git_repo/BrainGENIE/Frontal_Cortex_BA9_BrainGENIE_retrain-40.Rdata")
+# filter genes that were significantly predicted via cross-validation
+perf = perf[(perf$cv_Cor >= 0.1 & perf$cv_fdr < 0.05 & perf$final_test_cor >= 0.1), ]
 
-load_covariates(path_to_blood_covariates = "~/Downloads/GTEx_Analysis_v7_eQTL_covariates/brain/Brain_Amygdala.v7.covariates.txt", 
-                path_to_brain_covariates = "~/Do Downloads/GTEx_Analysis_v7_eQTL_covariates/blood/Whole_Blood.v7.covariates.txt")
+# run PCA on full GTEx data
+blood.pca = fit_pca(gene_list = colnames(new_dat))
 
-paired_donor_ids(phens = phenotypes)
+# train LR models using full GTEx data
+trained.models = fit_lr_weights_in_gtex(pca_model = blood.pca, cv_performance = perf, tissue = 'Frontal_Cortex_BA9', n_comps = 40)
 
-gtf_table = load_gtf_file(path = "~/Documents/BrainGENIE/gtf/gencode.v19.annotation.gtf.gz", filter_type = "gene")
+# obtain PCs in new samples based on PCA solution from GTEx
+fit.pca.to.new.samples = predict_pca(dat = new_dat, pca_model = blood.pca)
 
-# Indices for brain regions (follows order of common_ids list)
-# AMY = 1, ACC = 2, CAUD = 3, CH = 4, CB = 5, CTx = 6, FCx = 7, HIPP = 8, HYPO = 9, NAcc= 10, PT = 11, SN = 12
-# --- Normalize read counts for paired blood and amygdala samples in GTEx
-normalize_read_counts(brain_region_index = 1, 
-                      min_counts = 5, 
-                      min_samples = 10, 
-                      phenotypes = phenotypes, 
-                      counts = rnaseq.counts, 
-                      gtf_table = gtf_table)
+# run imputation step on the PCA solution in new samples based on LR model weights obtained from full GTEx
+imputed = impute_gxp(pca_in_new_sample = fit.pca.to.new.samples, trained_model = trained.models, scale = TRUE)
 
-# --- PCA of normalized GTEx blood counts (feature reduction for LR model)
-gtex_blood_pca = fit_pca(varExplained = 0.8, gene_list = colnames(new_dat)) # will automatically fit a PCA to the normalized blood counts
-
-# --- Derive PCA scores in new samples following weights derived from GTEx
-new_dat_blood_pca = predict_pca(dat = new_dat, model = gtex_blood_pca)
-
-# --- Load summary stats for genes that were significantly imputed using LR-PCA based on 5-fold CV of GTEx:
-cv_performance = load_cv_performance(path_to_cv_txt = "~/Documents/git_repo/BrainGENIE/trained_models/gtex_v7/pca/braigenie.pca.cv.performance.txt")
-
-# --- Train imputation model using GTEx blood PCA as features
-fitted_model = fit_gtex_weights(counts = rnaseq.counts, pca_model = gtex_blood_pca, cv_performance = cv_performance, index = 1,cor = 0.1, pval =  0.05)
-
-# --- Use fitted weights from GTEx to impute amygdala expression from blood PCs in new samples
-imputed = predict_brain_gxp(predicted_pca_in_new_samples = new_dat_blood_pca, gtex_model = fitted_model, scale = T)
 ```
