@@ -1,4 +1,4 @@
-`
+```
 source("braingenie_v8_cv_defined_train_test_splits.R")
 
 # load pre-defined training/test splits
@@ -64,4 +64,4 @@ for(n_comps in 1:length(comps)){
   stats_comps[[n_comps]] = df
 }
 
-`
+```
