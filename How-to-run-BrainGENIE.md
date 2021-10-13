@@ -21,7 +21,7 @@ retrain_gtex(gene_list = colnames(new_dat), output = "~/Documents/BrainGENIE/",
 # load LR prediction performance from cross-validation
 perf = load_cv_performance(file_path = "~/Documents/git_repo/BrainGENIE/Frontal_Cortex_BA9_BrainGENIE_retrain-40.Rdata")
 # filter genes that were significantly predicted via cross-validation
-perf = perf[(perf$cv_Cor >= 0.1 & perf$cv_fdr < 0.05), ]
+perf = perf[(perf$Cor >= 0.1 & perf$fdr < 0.05), ]
 
 # run PCA on full GTEx data
 blood.pca = fit_pca(gene_list = colnames(new_dat))
