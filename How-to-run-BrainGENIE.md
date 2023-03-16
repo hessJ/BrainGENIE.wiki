@@ -11,7 +11,7 @@ new_dat = data.frame(fread("blood_transcriptome_data.txt"))
 # --- BrainGENIE functions
 
 # load paired blood-brain transcriptome data for GTExv8
-load_expr_data(path_to_data = "~/Documents/BrainGENIE/expression/Frontal_Cortex_BA9/")
+load_expr_data(path_to_data = "~/Documents/BrainGENIE/normalized_expression_dat_gtexv8/Brain_Frontal_Cortex_BA9/")
 
 # re-train LR models using genes from new samples 
 # Note: the parameter `tissue` is a character string appended to the output file for record-keeping purposes
