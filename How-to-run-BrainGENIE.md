@@ -35,6 +35,6 @@ trained.models = fit_lr_weights_in_gtex(pca_model = blood.pca, gene_list = perf$
 fit.pca.to.new.samples = predict_pca(dat = new_dat, pca_model = blood.pca)
 
 # run imputation step on the PCA solution in new samples based on LR model weights obtained from full GTEx
-imputed = impute_gxp(pca_in_new_sample = fit.pca.to.new.samples, trained_model = trained.models, scale = TRUE)
+imputed = impute_gxp(pca_in_new_sample = fit.pca.to.new.samples, trained_model = trained.models, scale = FALSE)
 
 ```
