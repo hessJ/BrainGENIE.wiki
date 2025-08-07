@@ -8,6 +8,10 @@ source("braingenie_methods.R")
 # --- Load blood transcriptome for new sample that you want to impute brain region transcriptome
 new_dat = data.frame(fread("blood_transcriptome_data.txt"))
 
+# -- inverse-rank normalize expression levels per gene in new dataset (if not already done)
+# -- format new_dat so cols = genes, rows = sample
+new_dat = data.frame(apply(new_dat, 2, function(x) RNOmni::RankNorm(x))) 
+
 # --- BrainGENIE functions
 
 # load paired blood-brain transcriptome data for GTExv8
